@@ -1,0 +1,13 @@
+{
+  "name": "nexora",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "api": "npm run start:dev -w @nexora/api",
+    "web": "npm run dev -w @nexora/web",
+    "web:lan": "npm run dev -w @nexora/web -- --host 0.0.0.0",
+    "api:test": "npm test -w @nexora/api",
+    "web:test": "npm test -w @nexora/web",
+    "web:build": "npm run build -w @nexora/web"
+  }
+}
