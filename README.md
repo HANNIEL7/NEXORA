@@ -18,6 +18,8 @@ Aplicação web de gestão para pequenos comércios. Reúne vendas, estoque, pre
 - [Testes e validação](#testes-e-validação)
 - [Limitações conhecidas](#limitações-conhecidas)
 - [Estrutura do projeto](#estrutura-do-projeto)
+- [Site de documentação (GitHub Pages)](https://hanniel7.github.io/NEXORA/)
+- [Documentação Técnica Nexora (PDF)](./docs/Documentacao-Tecnica-Nexora.pdf)
 - [Guias complementares](./docs/README.md)
 
 ## Funcionalidades

@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nexora | Documentação técnica e arquitetura</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 17mm 19mm;
+    }
+
+    :root {
+      color: #17233c;
+      font-family: "Liberation Sans", Arial, sans-serif;
+      font-size: 10pt;
+      line-height: 1.48;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    h1, h2, h3 { color: #102b55; line-height: 1.2; }
+    h1 { font-size: 28pt; margin: 0 0 12pt; }
+    h2 {
+      border-bottom: 2px solid #11a98b;
+      font-size: 18pt;
+      margin: 0 0 13pt;
+      padding-bottom: 5pt;
+    }
+    h3 { font-size: 12pt; margin: 15pt 0 5pt; }
+    p { margin: 5pt 0 9pt; }
+    ul, ol { margin: 5pt 0 10pt; padding-left: 20pt; }
+    li { margin: 2pt 0; }
+    a { color: #087c71; text-decoration: none; }
+    code {
+      background: #eef3f8;
+      border-radius: 2pt;
+      color: #18395f;
+      font-family: "Liberation Mono", monospace;
+      font-size: 8.5pt;
+      padding: 1pt 3pt;
+    }
+    pre {
+      background: #102b45;
+      border-radius: 4pt;
+      color: #eff8ff;
+      font-family: "Liberation Mono", monospace;
+      font-size: 8pt;
+      line-height: 1.45;
+      padding: 12pt;
+      white-space: pre-wrap;
+    }
+    table {
+      border-collapse: collapse;
+      font-size: 8.5pt;
+      margin: 8pt 0 13pt;
+      width: 100%;
+    }
+    th {
+      background: #12355b;
+      color: #fff;
+      font-weight: 700;
+      text-align: left;
+    }
+    th, td { border: 1px solid #d5deea; padding: 5pt 6pt; vertical-align: top; }
+    tr { page-break-inside: avoid; }
+    .cover {
+      align-items: flex-start;
+      background: #102b45;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      height: 245mm;
+      justify-content: center;
+      margin: -18mm -17mm 0;
+      padding: 30mm 25mm;
+      page-break-after: always;
+    }
+    .cover h1 { color: white; font-size: 38pt; letter-spacing: 1pt; }
+    .cover .eyebrow { color: #61dfbd; font-size: 11pt; font-weight: bold; letter-spacing: 2pt; }
+    .cover .subtitle { color: #d7e5f4; font-size: 17pt; max-width: 430pt; }
+    .cover .rule { background: #11a98b; height: 4pt; margin: 18pt 0; width: 75pt; }
+    .cover .meta { color: #bed0e2; font-size: 10pt; margin-top: 40pt; }
+    .section { page-break-before: always; }
+    .section.first { page-break-before: auto; }
+    .callout {
+      background: #edf8f5;
+      border-left: 4px solid #11a98b;
+      margin: 10pt 0;
+      padding: 8pt 11pt;
+    }
+    .warning {
+      background: #fff5e8;
+      border-left: 4px solid #e89536;
+      margin: 10pt 0;
+      padding: 8pt 11pt;
+    }
+    .muted { color: #52657b; }
+    .small { font-size: 8pt; }
+    .nowrap { white-space: nowrap; }
+    .tag {
+      background: #e7f6f2;
+      border-radius: 8pt;
+      color: #087c71;
+      display: inline-block;
+      font-size: 8pt;
+      font-weight: bold;
+      padding: 2pt 7pt;
+    }
+    .diagram {
+      background: #f2f6fa;
+      border: 1px solid #d5deea;
+      border-radius: 4pt;
+      color: #173a5d;
+      font-family: "Liberation Mono", monospace;
+      font-size: 8pt;
+      line-height: 1.55;
+      padding: 12pt;
+    }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div class="eyebrow">DOCUMENTAÇÃO TÉCNICA • AV2</div>
+    <div class="rule"></div>
+    <h1>NEXORA</h1>
+    <div class="subtitle">Arquitetura da solução, funcionalidades, dados e operação</div>
+    <div class="meta">
+      Versão documentada: 0.1.0<br>
+      Revisão: 8 de dezembro de 2026<br>
+      Repositório: <a href="https://github.com/HANNIEL7/NEXORA">github.com/HANNIEL7/NEXORA</a>
+    </div>
+  </section>
+
+  <section class="section first">
+    <h2>1. Apresentação e escopo</h2>
+    <p>
+      Nexora é uma aplicação web demonstrativa para apoiar a gestão de pequenos comércios.
+      Reúne acompanhamento de vendas e estoque, previsão de demanda e um chat operacional
+      que responde perguntas com base nos dados cadastrados para a empresa.
+    </p>
+    <div class="callout">
+      <strong>Escopo real do produto:</strong> o onboarding carrega um conjunto de dados de
+      demonstração. O sistema não está integrado a PDV, ERP, planilhas, fornecedores ou
+      documentos fiscais. Os indicadores e recomendações devem ser interpretados nesse contexto.
+    </div>
+    <h3>Objetivo deste documento</h3>
+    <p>
+      Registrar a arquitetura implementada, seus componentes, comunicação, persistência,
+      principais regras de negócio, interfaces da API, configuração e validação. O conteúdo
+      descreve o código existente no repositório, distinguindo capacidades entregues de telas
+      ainda não implementadas.
+    </p>
+    <h3>Sumário</h3>
+    <ul class="toc">
+      <li>Produto e funcionalidades</li>
+      <li>Arquitetura da solução</li>
+      <li>Tecnologias e estrutura do repositório</li>
+      <li>Frontend e navegação</li>
+      <li>Backend e regras de negócio</li>
+      <li>Fluxos principais</li>
+      <li>Persistência e modelo de dados</li>
+      <li>API REST</li>
+      <li>Segurança e privacidade</li>
+      <li>Instalação e execução local</li>
+      <li>Testes e qualidade</li>
+      <li>Limitações e evolução recomendada</li>
+    </ul>
+    <h3>Entregáveis da AV2</h3>
+    <table>
+      <thead><tr><th>Item</th><th>Referência</th><th>Observação</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Repositório de código-fonte</td>
+          <td><a href="https://github.com/HANNIEL7/NEXORA">HANNIEL7/NEXORA no GitHub</a></td>
+          <td>Frontend, API, testes, documentação e dados de demonstração.</td>
+        </tr>
+        <tr>
+          <td>Criação e carga do banco</td>
+          <td><code>apps/api/src/database/entities/index.ts</code><br><code>apps/api/src/database/seed-data.ts</code></td>
+          <td>Modelo code-first do TypeORM e seed determinístico em TypeScript; não há migrações SQL independentes.</td>
+        </tr>
+        <tr>
+          <td>Documentação técnica</td>
+          <td>Este documento e <code>docs/ARQUITETURA.md</code></td>
+          <td>Visão da arquitetura, responsabilidades, interfaces e operação.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>2. Produto e funcionalidades</h2>
+    <table>
+      <thead><tr><th>Área</th><th>Capacidades implementadas</th></tr></thead>
+      <tbody>
+        <tr><td>Autenticação e onboarding</td><td>Cadastro de empresa e usuário, login, sessão JWT, consulta de perfil e fluxo inicial.</td></tr>
+        <tr><td>Dashboard</td><td>Indicadores de vendas e estoque, gráfico histórico/projetado, insight e seleção de alertas prioritários.</td></tr>
+        <tr><td>Estoque</td><td>Busca, categoria, status, ordenação, paginação, cadastro de produto, contagem, reposição, recebimento de pedidos e exportação CSV.</td></tr>
+        <tr><td>Vendas</td><td>Resumo por período, série diária, itens mais vendidos, baixo giro, insight e CSV.</td></tr>
+        <tr><td>Previsão</td><td>Demanda por produto e agregada, horizontes de 7/15/30 dias, indicadores de cobertura, backtest e relatório PDF de previsão.</td></tr>
+        <tr><td>Nexora IA</td><td>Conversas persistentes, seleção de fontes, produto em foco, respostas locais ou generativas e ações de reposição com confirmação.</td></tr>
+        <tr><td>Preferências de IA</td><td>Perfil de cobertura, tom, fontes, confiança, ações rápidas, habilitação do Copilot e retenção do histórico.</td></tr>
+      </tbody>
+    </table>
+    <h3>Funcionalidades ainda não implementadas</h3>
+    <p>
+      As páginas Mercado, Recomendações, Relatórios, Alertas e Configurações aparecem como
+      conteúdo “EM DESENVOLVIMENTO”. Alertas efetivos são exibidos no dashboard e na navegação.
+      Também não estão disponíveis integrações com PDV/ERP, importação real de arquivos,
+      cadastro de fornecedores, dados de cesta por cupom, voz, anexos ou previsão do tempo.
+    </p>
+    <p class="muted">
+      O relatório PDF disponível na tela de previsão é uma funcionalidade do produto; este
+      documento técnico é um entregável separado para a avaliação AV2.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>3. Arquitetura da solução</h2>
+    <p>
+      A solução é um monorepo npm com uma SPA React e uma API NestJS. O backend é um
+      <strong>monólito modular</strong>: os módulos compartilham um processo e uma base de dados,
+      mas são organizados por domínio. Não é uma arquitetura de microsserviços.
+    </p>
+    <div class="diagram">
+      Navegador<br>
+      &nbsp;&nbsp;│ React SPA (rotas, telas, estado de autenticação)<br>
+      &nbsp;&nbsp;│ HTTP /api + Authorization: Bearer JWT<br>
+      &nbsp;&nbsp;▼<br>
+      Vite proxy (desenvolvimento: localhost:5173 → localhost:3001)<br>
+      &nbsp;&nbsp;│<br>
+      &nbsp;&nbsp;▼<br>
+      API REST NestJS (/api)<br>
+      &nbsp;&nbsp;├── Guard JWT + ValidationPipe<br>
+      &nbsp;&nbsp;├── Controllers e serviços por domínio<br>
+      &nbsp;&nbsp;├── Chat → snapshot de negócio → motor local ou Anthropic opcional → validação<br>
+      &nbsp;&nbsp;└── TypeORM → SQLite (better-sqlite3)<br>
+      <br>
+      Anthropic Messages API: integração externa opcional, ativada por ANTHROPIC_API_KEY
+    </div>
+    <h3>Responsabilidades e limites</h3>
+    <ul>
+      <li><strong>Frontend:</strong> apresentação e interação; encaminha requisições para <code>/api</code>, preserva o token e apresenta erros do servidor.</li>
+      <li><strong>Controllers:</strong> definem rotas HTTP, parâmetros e delegação aos serviços.</li>
+      <li><strong>Serviços:</strong> aplicam regras de negócio, consultam repositórios e restringem dados pelo negócio autenticado.</li>
+      <li><strong>TypeORM e entidades:</strong> mapeiam os conceitos do domínio para tabelas SQLite.</li>
+      <li><strong>Integração generativa:</strong> apenas redige respostas sobre um snapshot calculado pela aplicação; não é fonte de dados nem executa pedidos autonomamente.</li>
+    </ul>
+    <h3>Decisões arquiteturais observáveis</h3>
+    <ul>
+      <li>Um único prefixo HTTP <code>/api</code>; no desenvolvimento, o Vite encaminha esse caminho à API.</li>
+      <li>O JWT inclui identidade do usuário e <code>businessId</code>; operações de domínio recebem o identificador da empresa autenticada.</li>
+      <li>A previsão é calculada localmente, sem GPU, com cache em memória de cinco minutos por empresa.</li>
+      <li>O armazenamento SQLite e a criação automática do esquema simplificam a execução demonstrativa local.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>4. Tecnologias e estrutura do repositório</h2>
+    <table>
+      <thead><tr><th>Camada</th><th>Tecnologia</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td>Runtime e pacotes</td><td>Node.js 20.19+ ou 22.12+; npm workspaces</td><td>Execução e dependências compartilhadas por workspace.</td></tr>
+        <tr><td>Web</td><td>React 19, TypeScript, Vite 8, React Router 7</td><td>SPA, rotas, desenvolvimento e build.</td></tr>
+        <tr><td>API</td><td>NestJS 12, TypeScript</td><td>Controllers HTTP, serviços e composição de dependências.</td></tr>
+        <tr><td>Persistência</td><td>TypeORM, better-sqlite3, SQLite</td><td>Entidades, consultas e arquivo de banco local.</td></tr>
+        <tr><td>Autenticação</td><td>JWT, bcryptjs</td><td>Bearer tokens e hash de senha.</td></tr>
+        <tr><td>Validação</td><td>class-validator, class-transformer</td><td>Validação e transformação de DTOs no backend.</td></tr>
+        <tr><td>Testes</td><td>Jest, Vitest</td><td>Testes automatizados de API e frontend.</td></tr>
+        <tr><td>IA externa opcional</td><td>Anthropic Messages API</td><td>Redação generativa do chat quando configurada.</td></tr>
+      </tbody>
+    </table>
+    <h3>Mapa de diretórios</h3>
+    <pre>apps/
+  api/src/
+    auth/       cadastro, login, JWT e onboarding
+    dashboard/  KPIs e alertas
+    inventory/  catálogo, contagem, reposição e pedidos
+    sales/      indicadores e exportação de vendas
+    forecast/   Holt-Winters, cobertura e insights
+    chat/       conversas, contexto, motor local e integração generativa
+    ai/         preferências e resumo de dados
+    database/   entidades TypeORM e carga demonstrativa
+    common/     autenticação e regras compartilhadas
+  web/src/
+    pages/      telas da aplicação
+    components/ layout e componentes reutilizáveis
+    lib/        cliente API, sessão, tipos e formatação
+    styles/     estilos e tokens
+docs/           arquitetura e guias técnicos
+e2e/            scripts de smoke test com Playwright</pre>
+    <p>O repositório está em <a href="https://github.com/HANNIEL7/NEXORA">github.com/HANNIEL7/NEXORA</a>.</p>
+  </section>
+
+  <section class="section">
+    <h2>5. Frontend e navegação</h2>
+    <p>
+      O frontend inicia em <code>apps/web/src/main.tsx</code>, compõe a aplicação React e usa
+      React Router para navegação. O componente <code>Protected</code> bloqueia telas privadas
+      sem sessão ou onboarding concluído. A autenticação fica centralizada no contexto
+      <code>AuthProvider</code>.
+    </p>
+    <table>
+      <thead><tr><th>Rota</th><th>Tela/propósito</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td><code>/login</code></td><td>Autenticação</td><td>Implementada</td></tr>
+        <tr><td><code>/cadastro</code></td><td>Cadastro do usuário e empresa</td><td>Implementada</td></tr>
+        <tr><td><code>/onboarding</code></td><td>Escolha de origem e inicialização de dados de demonstração</td><td>Implementada</td></tr>
+        <tr><td><code>/</code></td><td>Dashboard operacional</td><td>Implementada</td></tr>
+        <tr><td><code>/estoque</code>, <code>/vendas</code>, <code>/previsao</code>, <code>/chat</code></td><td>Domínios principais do produto</td><td>Implementadas</td></tr>
+        <tr><td><code>/mercado</code>, <code>/recomendacoes</code>, <code>/relatorios</code>, <code>/alertas</code>, <code>/configuracoes</code></td><td>Telas futuras</td><td>Placeholders</td></tr>
+      </tbody>
+    </table>
+    <h3>Comunicação com a API</h3>
+    <p>
+      O helper <code>apps/web/src/lib/api.ts</code> acrescenta o token Bearer, serializa payloads
+      JSON, converte falhas em erros de aplicação e limpa a sessão quando recebe HTTP 401.
+      Downloads CSV usam <code>fetch</code> autenticado em vez de um link direto.
+    </p>
+    <p>
+      No ambiente local, <code>apps/web/vite.config.ts</code> encaminha <code>/api</code> para
+      <code>http://localhost:3001</code>. Em produção, esse proxy de desenvolvimento não é o
+      servidor de hospedagem: frontend e API precisam ser servidos/configurados de modo que
+      o caminho <code>/api</code> chegue à API.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>6. Backend e regras de negócio</h2>
+    <table>
+      <thead><tr><th>Módulo</th><th>Componentes principais</th><th>Responsabilidade</th></tr></thead>
+      <tbody>
+        <tr><td>auth</td><td><code>AuthController</code>, <code>AuthService</code></td><td>Cadastro, hash de senha, login, sessão e onboarding.</td></tr>
+        <tr><td>dashboard</td><td><code>DashboardController</code>, <code>AlertsService</code></td><td>Agrega métricas e escolhe alertas de atenção.</td></tr>
+        <tr><td>inventory</td><td><code>InventoryController</code>, <code>InventoryService</code></td><td>Consulta e atualiza produtos e acompanha pedidos de reposição.</td></tr>
+        <tr><td>sales</td><td><code>SalesController</code>, <code>SalesService</code></td><td>Agrega vendas diárias e gera CSV e insights.</td></tr>
+        <tr><td>forecast</td><td><code>ForecastController</code>, <code>ForecastService</code>, <code>InsightsService</code></td><td>Calcula demanda, cobertura, situação do estoque e tendência.</td></tr>
+        <tr><td>ai</td><td><code>AiController</code>, <code>AiSettingsService</code></td><td>Armazena preferências, invalida o cache e resume os dados disponíveis.</td></tr>
+        <tr><td>chat</td><td><code>ChatController</code>, <code>ChatService</code>, <code>local-answer.ts</code>, <code>llm.ts</code>, <code>finalize.ts</code></td><td>Gerencia contexto, conversas, respostas, retenção e confirmação de ações.</td></tr>
+      </tbody>
+    </table>
+    <h3>Previsão de demanda</h3>
+    <p>
+      <code>ForecastService</code> carrega até 120 dias de vendas, preenche dias sem venda com
+      zero e ajusta modelos por produto e para o agregado. O modelo
+      <strong>Holt-Winters aditivo</strong> representa nível, tendência amortecida e sazonalidade
+      semanal. Uma busca em grade escolhe parâmetros de suavização. A saída é limitada a zero
+      e inclui uma faixa de incerteza aproximada de 80%.
+    </p>
+    <p>
+      A precisão exibida é um backtest de holdout de 14 dias: o modelo é treinado sem os últimos
+      14 dias e comparado com esses dados usando 100% − WAPE, limitado a 0–100%. Se não há
+      volume real no período de avaliação, a precisão retorna 0%, não 100%.
+    </p>
+    <h3>Estoque e reposição</h3>
+    <p>
+      O serviço cruza estoque atual e em trânsito com a demanda prevista, prazo do fornecedor,
+      estoque mínimo e perfil de cobertura escolhido. A sugestão de compra cobre o prazo de
+      entrega mais a meta de cobertura (7, 14 ou 21 dias para perfil econômico, equilibrado ou
+      conservador). Recebimento soma a quantidade ao estoque e reduz o saldo em trânsito.
+    </p>
+    <h3>Agregação do dashboard</h3>
+    <p>
+      Uma chamada <code>GET /api/dashboard</code> reúne vendas, estoque, previsão, insight, alertas
+      e série do gráfico. As consultas aos serviços são paralelizadas com <code>Promise.all</code>;
+      os itens de estoque prioritários e alertas são então ordenados para exibição.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>7. Fluxos principais</h2>
+    <h3>Cadastro e isolamento por empresa</h3>
+    <ol>
+      <li>Cadastro valida os campos, normaliza o e-mail e verifica duplicidade.</li>
+      <li>A API cria uma empresa e um usuário associado; a senha é armazenada como hash bcrypt.</li>
+      <li>Login emite token JWT com <code>sub</code>, <code>businessId</code> e nome, com validade de sete dias.</li>
+      <li>O guard global exige Bearer token em rotas privadas; cada controller obtém o negócio a partir do token.</li>
+      <li>O onboarding carrega o conjunto demonstrativo caso ainda não haja produtos para a empresa.</li>
+    </ol>
+    <h3>Chat operacional</h3>
+    <ol>
+      <li>O usuário escreve uma pergunta e seleciona fontes (vendas, estoque, calendário e previsão) e, opcionalmente, um produto.</li>
+      <li>A API calcula um snapshot do negócio e filtra os dados conforme as fontes solicitadas.</li>
+      <li>Com chave configurada, a Anthropic pode redigir a resposta; sem chave ou em falha, usa-se o motor local determinístico.</li>
+      <li>A resposta é validada para manter cartões vinculados a produtos existentes e limitar ações/quantidades.</li>
+      <li>Mensagens e ações sugeridas são persistidas; nenhum pedido é criado sem confirmação explícita do usuário.</li>
+    </ol>
+    <div class="warning">
+      Se a integração Anthropic estiver ativa, o snapshot selecionado, a pergunta e parte do
+      histórico recente são enviados ao serviço externo. Avalie essa transferência antes de
+      inserir dados reais identificáveis.
+    </div>
+    <h3>Geração do banco e dados demonstrativos</h3>
+    <ol>
+      <li><code>AppModule</code> registra as entidades e conecta ao arquivo definido por <code>DB_PATH</code>.</li>
+      <li>O TypeORM usa <code>synchronize: true</code> para criar/ajustar tabelas com base nas entidades.</li>
+      <li>Na inicialização, <code>seedDatabase</code> só insere a conta-base se ainda não houver empresas.</li>
+      <li>O catálogo demo contém 14 produtos e até 120 dias de vendas determinísticas por empresa.</li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <h2>8. Persistência e modelo de dados</h2>
+    <p>
+      A persistência usa um arquivo SQLite local com driver <code>better-sqlite3</code>. O banco
+      padrão é <code>apps/api/nexora.sqlite</code> quando a API é executada a partir do workspace
+      da API; o caminho pode ser substituído por <code>DB_PATH</code>. Os dados pertencem a uma
+      empresa, identificada por <code>businessId</code>.
+    </p>
+    <table>
+      <thead><tr><th>Entidade/tabela</th><th>Campos relevantes</th><th>Relação e uso</th></tr></thead>
+      <tbody>
+        <tr><td>Business</td><td>id, name, segment, createdAt</td><td>Raiz do tenant; possui usuários e produtos.</td></tr>
+        <tr><td>User</td><td>id, name, email único, passwordHash, role, onboardingDone, dataSource, businessId</td><td>Usuário autenticado vinculado à empresa.</td></tr>
+        <tr><td>Product</td><td>id, sku, name, brand, category, unit, currentStock, minStock, price, cost, leadTimeDays, inTransit, businessId</td><td>Catálogo e posição de estoque por empresa.</td></tr>
+        <tr><td>DailySale</td><td>id, productId, businessId, date, quantity, revenue, baskets</td><td>Série agregada diária por produto; índice único em produto + data.</td></tr>
+        <tr><td>PurchaseOrder</td><td>id, productId, businessId, quantity, status, createdAt</td><td>Pedido de reposição, com estados pendente/recebido/cancelado.</td></tr>
+        <tr><td>DismissedAlert</td><td>id, businessId, alertKey</td><td>Registro de alertas dispensados; alertas são calculados.</td></tr>
+        <tr><td>AiSettings</td><td>id, businessId único, profile, copilotEnabled, tone, showConfidence, showSources, quickActions, retentionDays</td><td>Preferências da IA por empresa.</td></tr>
+        <tr><td>Conversation</td><td>id, businessId, userId, title, pinned, createdAt, updatedAt</td><td>Contêiner de mensagens de chat.</td></tr>
+        <tr><td>ChatMessage</td><td>id, conversationId, businessId, role, content, payload JSON, seq, createdAt</td><td>Mensagens ordenadas por sequência; payload armazena metadados.</td></tr>
+        <tr><td>ChatAction</td><td>id, conversationId, messageId, businessId, productId, quantity, label, status</td><td>Ação sugerida pendente ou executada após confirmação.</td></tr>
+      </tbody>
+    </table>
+    <h3>Criação e inserção de dados (entrega do banco)</h3>
+    <div class="callout">
+      <strong>Implementação existente:</strong> o repositório não contém scripts SQL autônomos ou
+      histórico de migrações. A definição do esquema está em
+      <code>apps/api/src/database/entities/index.ts</code>; a criação é realizada pelo TypeORM
+      na inicialização; e a carga inicial está em
+      <code>apps/api/src/database/seed-data.ts</code>. Esses arquivos, junto com o comando de
+      execução, são a fonte de verdade para criação e carga nesta versão.
+    </div>
+    <pre># Na raiz do projeto: instalar dependências
+npm ci
+
+# Inicializar a API; o TypeORM cria o esquema e o seed carrega a demo se necessário
+npm run api
+
+# Para recriar somente o banco local de demonstração (APAGA os dados locais)
+npm run reset-db -w @nexora/api</pre>
+    <div class="warning">
+      <code>synchronize: true</code> é conveniente para desenvolvimento e demonstração, mas não
+      substitui migrações revisadas em produção. O comando de reset remove o arquivo SQLite local;
+      nunca o execute sobre uma base que precise ser preservada.
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>9. API REST</h2>
+    <p>
+      Todas as rotas usam o prefixo <code>/api</code>. Cadastro e login são públicos; as demais
+      rotas exigem <code>Authorization: Bearer &lt;token&gt;</code>. Entradas passam por
+      <code>ValidationPipe</code> com whitelist e transformação.
+    </p>
+    <table>
+      <thead><tr><th>Grupo</th><th>Rotas disponíveis</th></tr></thead>
+      <tbody>
+        <tr><td>Autenticação</td><td><code>POST /auth/register</code>, <code>POST /auth/login</code>, <code>GET /auth/me</code>, <code>PATCH /auth/onboarding</code></td></tr>
+        <tr><td>Dashboard e alertas</td><td><code>GET /dashboard</code>, <code>GET /alerts</code>, <code>DELETE /alerts/:key</code></td></tr>
+        <tr><td>Estoque</td><td><code>GET /inventory</code>, <code>GET /inventory/summary</code>, <code>GET /inventory/categories</code>, <code>GET /inventory/orders</code>, <code>GET /inventory/export.csv</code>, <code>POST /inventory</code>, <code>PATCH /inventory/:id/count</code>, <code>POST /inventory/:id/replenish</code>, <code>POST /inventory/orders/:orderId/receive</code></td></tr>
+        <tr><td>Vendas</td><td><code>GET /sales/summary</code>, <code>GET /sales/daily</code>, <code>GET /sales/top</code>, <code>GET /sales/slow</code>, <code>GET /sales/insight</code>, <code>GET /sales/export.csv</code></td></tr>
+        <tr><td>Previsão</td><td><code>GET /forecast/overview</code>, <code>GET /forecast/products</code>, <code>GET /forecast/insight</code></td></tr>
+        <tr><td>Preferências e IA</td><td><code>GET /ai/settings</code>, <code>PUT /ai/settings</code>, <code>POST /ai/settings/reset</code>, <code>POST /ai/analyze</code>, <code>GET /ai/data-summary</code></td></tr>
+        <tr><td>Chat</td><td><code>GET /chat/conversations</code>, <code>POST /chat/conversations</code>, <code>GET/PATCH/DELETE /chat/conversations/:id</code>, <code>POST /chat/conversations/:id/messages</code>, <code>POST /chat/conversations/:id/actions/execute</code>, <code>DELETE /chat/history</code>, <code>GET /chat/context</code>, <code>GET /chat/product/:id</code></td></tr>
+      </tbody>
+    </table>
+    <h3>Parâmetros e contratos notáveis</h3>
+    <ul>
+      <li>Vendas aceita períodos suportados de 1, 7, 30, 90 ou 365 dias, conforme rota; o padrão é 30 dias.</li>
+      <li>Previsão aceita horizonte de 7, 15 ou 30 dias; o padrão é 15 dias.</li>
+      <li>Estoque aceita busca, categoria, status, ordenação, página e tamanho da página, limitado a 50 itens por página.</li>
+      <li>Mensagem de chat tem texto entre 1 e 1000 caracteres, fontes opcionais e até 80 caracteres para foco de produto.</li>
+      <li>CSVs usam cabeçalho UTF-8 e são obtidos por requisições autenticadas.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>10. Segurança e privacidade</h2>
+    <table>
+      <thead><tr><th>Controle atual</th><th>Comportamento</th><th>Consideração</th></tr></thead>
+      <tbody>
+        <tr><td>JWT global</td><td>Rotas privadas exigem Bearer token; tokens expiram em sete dias.</td><td>O segredo padrão é somente para desenvolvimento e precisa ser substituído.</td></tr>
+        <tr><td>Hash de senha</td><td>Senha armazenada usando bcryptjs com custo 10.</td><td>Não se deve armazenar senha em texto puro.</td></tr>
+        <tr><td>Escopo por empresa</td><td>Serviços recebem <code>businessId</code> do token e filtram entidades operacionais.</td><td>Manter esse escopo em novas rotas e consultas.</td></tr>
+        <tr><td>Validação de entrada</td><td>ValidationPipe global transforma tipos e remove campos não permitidos.</td><td>DTOs devem declarar campos e limites de entrada.</td></tr>
+        <tr><td>Chat</td><td>Máximo de 20 mensagens por minuto por empresa; ações exigem confirmação.</td><td>O limitador é em memória e não coordena múltiplas instâncias.</td></tr>
+        <tr><td>Dados externos</td><td>O contexto selecionado só é enviado à Anthropic quando a integração está ativa.</td><td>Evitar informações pessoais/comerciais sensíveis sem avaliação e autorização.</td></tr>
+      </tbody>
+    </table>
+    <div class="warning">
+      <strong>Configuração não apropriada para produção:</strong> segredo JWT de desenvolvimento
+      como padrão, CORS amplo se <code>WEB_ORIGIN</code> não estiver definido, esquema sincronizado
+      automaticamente, SQLite local e ausência de limitação contra tentativas repetidas de login.
+      Antes de produção, definir segredos fortes fora do repositório, origens CORS restritas,
+      migrações controladas, estratégia de backup, monitoramento e proteção adicional de
+      autenticação.
+    </div>
+    <p>
+      O token da interface fica em <code>localStorage</code>. A API devolve mensagens genéricas
+      iguais para e-mail inexistente e senha incorreta. Arquivos <code>.env</code> e bancos locais
+      SQLite são ignorados pelo Git; chaves reais não devem ser incluídas em commits.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>11. Instalação e execução local</h2>
+    <h3>Requisitos</h3>
+    <ul><li>Node.js 20.19+ ou 22.12+ e npm.</li><li>Para os smoke tests: Python, Playwright para Python e Chromium.</li></ul>
+    <h3>Preparar e executar</h3>
+    <pre># Na raiz do repositório
+npm ci
+
+# Terminal 1: API em http://localhost:3001/api
+npm run api
+
+# Terminal 2: interface em http://localhost:5173
+npm run web</pre>
+    <p>Para configurar integrações, copiar <code>apps/api/.env.example</code> para <code>apps/api/.env</code>.</p>
+    <table>
+      <thead><tr><th>Variável</th><th>Padrão</th><th>Descrição</th></tr></thead>
+      <tbody>
+        <tr><td><code>PORT</code></td><td>3001</td><td>Porta HTTP da API.</td></tr>
+        <tr><td><code>DB_PATH</code></td><td><code>nexora.sqlite</code></td><td>Caminho do arquivo SQLite.</td></tr>
+        <tr><td><code>JWT_SECRET</code></td><td>Segredo de desenvolvimento</td><td>Segredo de assinatura; trocar fora de desenvolvimento.</td></tr>
+        <tr><td><code>WEB_ORIGIN</code></td><td>CORS aberto se omitido</td><td>Origens permitidas, separadas por vírgula.</td></tr>
+        <tr><td><code>ANTHROPIC_API_KEY</code></td><td>Não definido</td><td>Opcional; habilita texto generativo.</td></tr>
+        <tr><td><code>ANTHROPIC_MODEL</code></td><td><code>claude-sonnet-5-5</code></td><td>Modelo enviado quando a integração é usada.</td></tr>
+      </tbody>
+    </table>
+    <h3>Conta demo</h3>
+    <p>E-mail <code>jose@mercadinhosaojose.com.br</code>; senha <code>nexora123</code>. Essa credencial pública é apenas para demonstração; não reutilizar em produção.</p>
+  </section>
+
+  <section class="section">
+    <h2>12. Testes e qualidade</h2>
+    <table>
+      <thead><tr><th>Comando</th><th>Escopo</th></tr></thead>
+      <tbody>
+        <tr><td><code>npm run api:test</code></td><td>Suíte Jest do backend.</td></tr>
+        <tr><td><code>npm run web:test</code></td><td>Suíte Vitest do frontend.</td></tr>
+        <tr><td><code>npm run web:build</code></td><td>Type-check e build de produção do frontend.</td></tr>
+        <tr><td><code>npm run build -w @nexora/api</code></td><td>Build da API NestJS.</td></tr>
+        <tr><td><code>python e2e/smoke.py</code></td><td>Smoke test de navegador; requer serviços ativos e Playwright/Chromium.</td></tr>
+        <tr><td><code>python e2e/smoke-chat.py</code></td><td>Fluxo de chat; pode limpar histórico ao final, executar apenas em base descartável.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Os testes unitários cobrem, entre outros aspectos, regras de estoque, previsões,
+      seleção de contexto, finalização de respostas e comportamento dos controllers.
+      A integração real com Anthropic depende de chave e rede; testes automatizados podem
+      simular esse serviço. Execute os comandos em um ambiente com dependências instaladas
+      para registrar o resultado da entrega corrente.
+    </p>
+    <h3>Boas práticas presentes no código</h3>
+    <ul>
+      <li>Separação de interface, controllers, serviços e entidades de persistência.</li>
+      <li>Uso de DTOs e validação de payloads em endpoints relevantes.</li>
+      <li>Regras de negócio centralizadas em serviços de domínio e autenticação via guard.</li>
+      <li>Testes unitários e smoke tests para fluxos representativos.</li>
+      <li>Fallback local para indisponibilidade da integração generativa.</li>
+      <li>Confirmação humana antes de transformar uma sugestão do chat em pedido de compra.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>13. Limitações e evolução recomendada</h2>
+    <h3>Limitações funcionais e técnicas</h3>
+    <ul>
+      <li>Dados gerados para demonstração; não há captura/integração real de transações.</li>
+      <li>Holt-Winters modela sazonalidade semanal; não modela explicitamente feriados ou efeitos de início de mês.</li>
+      <li>O motor local responde por intenções/regras conhecidas; perguntas livres dependem da integração generativa.</li>
+      <li>O SQLite e o seed são voltados ao ambiente demonstrativo, não à operação concorrente em escala.</li>
+      <li>Não há cadastro de fornecedores, histórico completo de auditoria ou controle de acesso por papel além do usuário/empresa.</li>
+      <li>Não foi estabelecida neste documento uma evidência de execução dos testes; executar as suítes antes de submeter a entrega.</li>
+    </ul>
+    <h3>Próximos passos recomendados para produção</h3>
+    <ol>
+      <li>Substituir <code>synchronize</code> por migrações versionadas e revisadas; definir scripts formais de banco por ambiente.</li>
+      <li>Selecionar banco gerenciado conforme volume, concorrência, retenção e política de backup.</li>
+      <li>Externalizar segredos, restringir CORS, adicionar limitação de login e revisar armazenamento de sessão/token.</li>
+      <li>Implementar observabilidade, auditoria, backup/restauração e política de recuperação.</li>
+      <li>Integrar fontes de dados reais com validação, conciliação e tratamento de falhas de ingestão.</li>
+      <li>Validar precisão das previsões com dados reais e critérios de negócio antes de automatizar decisões.</li>
+    </ol>
+    <div class="callout">
+      <strong>Conclusão:</strong> a versão atual demonstra uma aplicação full-stack funcional, com
+      arquitetura modular, autenticação, persistência, previsão local, fluxos de estoque e chat
+      com confirmação explícita. A documentação descreve claramente seus limites de demonstração
+      para que os resultados não sejam confundidos com integrações de produção.
+    </div>
+    <p class="small muted">
+      Documentos complementares no repositório: <code>docs/ARQUITETURA.md</code>,
+      <code>docs/GUIA-CHAT-IA.md</code> e <code>README.md</code>.
+    </p>
+  </section>
+</body>
+</html>
