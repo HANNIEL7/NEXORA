@@ -125,7 +125,7 @@ export function Chat() {
   const gridClass = `chat-grid${historyVisible ? '' : ' hide-history'}${contextVisible ? '' : ' hide-context'}`;
 
   return (
-    <div className="page" style={{ maxWidth: 1400 }}>
+    <div className="page chat-page">
       <div className="page-head" style={{ alignItems: 'center' }}>
         <div><div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}><h1 style={{ fontSize: 24 }}>Nexora IA</h1>
           <Badge tone={enabled ? 'success' : 'neutral'}>{enabled ? '● Online' : '○ Desativado'}</Badge><Badge tone="violet"><Sparkles size={11} style={{ verticalAlign: -1 }} /> {engine === 'ia-generativa' ? 'IA generativa ativa' : 'Motor local ativo'}</Badge></div>
