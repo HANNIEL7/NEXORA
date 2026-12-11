@@ -2,7 +2,8 @@ import { Archive, CircleAlert, DollarSign, Download, Hourglass, Package, Plus, R
 import { useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Badge, ErrorBox, Modal, Pagination, Skeleton, useToast } from '../components/ui';
-import { ApiError, api, downloadCsv } from '../lib/api';
+import { ApiError, api } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { money, num, num1 } from '../lib/format';
 import { STATUS_META, TREND_META, covText, type Row } from '../lib/types';
 import { useApi } from '../lib/useApi';
@@ -19,6 +20,7 @@ function useDebounced<T>(value: T, ms = 300) {
 
 export function Estoque() {
   const toast = useToast();
+  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState(params.get('search') ?? '');
   const [category, setCategory] = useState('');
@@ -45,6 +47,47 @@ export function Estoque() {
   const orders = useApi<Order[]>('/inventory/orders');
   const refresh = () => { list.reload(); summary.reload(); orders.reload(); cats.reload(); };
   const [busy, setBusy] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+
+  async function exportPdf() {
+    if (!summary.data) return;
+    setExporting(true);
+    try {
+      const params = new URLSearchParams({
+        page: '1',
+        pageSize: '50',
+        sort,
+        ...(q && { search: q }),
+        ...(category && { category }),
+        ...(status && { status }),
+      });
+      const firstPage = await api<Page>(`/inventory?${params}`);
+      const allRows = [...firstPage.rows];
+      for (let nextPage = 2; nextPage <= firstPage.pages; nextPage++) {
+        params.set('page', String(nextPage));
+        const pageResult = await api<Page>(`/inventory?${params}`);
+        allRows.push(...pageResult.rows);
+      }
+      const { buildInventoryPdf } = await import('../lib/inventoryPdf');
+      const pdf = await buildInventoryPdf({
+        businessName: user?.business.name ?? 'Minha Empresa',
+        segment: user?.business.segment,
+        summary: summary.data,
+        rows: allRows,
+        filters: {
+          search: q,
+          category,
+          status: status ? STATUS_META[status as keyof typeof STATUS_META].label : '',
+          sort: sort === 'nome' ? 'Nome (A-Z)' : sort === 'estoque' ? 'Maior estoque' : 'Menor cobertura',
+        },
+      });
+      pdf.save(`estoque-${user?.business.name?.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'nexora'}-${new Date().toISOString().slice(0, 10)}.pdf`);
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    } finally {
+      setExporting(false);
+    }
+  }
 
   async function replenish(r: Row) {
     setBusy(r.productId);
@@ -64,7 +107,7 @@ export function Estoque() {
       <header className="topbar"><div className="grow"><h1>Gerenciamento de Estoque</h1><p>Giro diário, cobertura estimada e previsão inteligente para reposição sem rupturas.</p></div>
         <span className="chip"><i />Estoque sincronizado</span>
         <button className="btn" onClick={refresh}><RefreshCw size={14} /> Atualizar</button>
-        <button className="btn" onClick={() => downloadCsv('/inventory/export.csv', 'estoque-nexora.csv').catch((e) => toast(e.message, 'error'))}><Download size={14} /> Exportar Inventário</button>
+        <button className="btn" disabled={exporting || !summary.data} onClick={exportPdf}><Download size={14} /> {exporting ? 'Gerando PDF...' : 'Exportar Inventário PDF'}</button>
         <button className="btn btn-primary" onClick={() => setModal({ kind: 'produto' })}><Plus size={14} /> Novo Produto</button>
       </header>
 
